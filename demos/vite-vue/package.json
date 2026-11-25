@@ -1,0 +1,25 @@
+{
+    "name": "scichart-vue-vite-demo",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "description": "SciChart.js + scichart-vue demo on Vite 8, Vue 3 and TypeScript",
+    "scripts": {
+        "copyWasm": "node scripts/copy-wasm.mjs",
+        "dev": "npm run copyWasm && vite",
+        "build": "npm run copyWasm && npm run typecheck && vite build",
+        "preview": "vite preview",
+        "typecheck": "vue-tsc --noEmit"
+    },
+    "dependencies": {
+        "scichart": "6.0.13",
+        "scichart-vue": "file:../../lib",
+        "vue": "3.5.45"
+    },
+    "devDependencies": {
+        "@vitejs/plugin-vue": "6.0.11",
+        "typescript": "5.9.3",
+        "vite": "8.3.8",
+        "vue-tsc": "3.3.14"
+    }
+}

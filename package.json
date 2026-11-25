@@ -1,0 +1,112 @@
+{
+    "name": "scichart-vue",
+    "version": "1.0.0",
+    "description": "Official Vue 3 component wrapper for SciChart.js. High-performance WebGL/WebGPU charts for real-time data streams and large datasets, with TypeScript support.",
+    "homepage": "https://www.scichart.com/",
+    "type": "module",
+    "main": "./index.js",
+    "module": "./index.js",
+    "types": "./index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./index.d.ts",
+            "default": "./index.js"
+        },
+        "./package.json": "./package.json",
+        "./*": {
+            "types": "./*.d.ts",
+            "default": "./*.js"
+        }
+    },
+    "sideEffects": [
+        "./src/configureDefaults.ts",
+        "./configureDefaults.js"
+    ],
+    "scripts": {
+        "build": "rimraf lib && vite build && vue-tsc -p tsconfig.build.json && tsx scripts/prepare-lib.ts && npm run verifyLib",
+        "verifyLib": "tsx scripts/verify-lib.ts && npm run verifyPackage",
+        "verifyPackage": "publint lib && attw --pack lib --profile esm-only",
+        "typecheck": "vue-tsc --noEmit -p tsconfig.json && vue-tsc --noEmit -p tsconfig.typetests.json",
+        "lint": "eslint . --max-warnings 0",
+        "prettier": "prettier --write \"src/**/*.{ts,vue}\" \"tests/**/*.ts\" \".storybook/**/*.{ts,vue}\"",
+        "pretty-quick": "pretty-quick --staged",
+        "storybook": "storybook dev -p 6006",
+        "build-storybook": "storybook build",
+        "test": "playwright test --project=stories --project=app",
+        "test:lifecycle": "playwright test --project=stories lifecycle-callbacks group-loader-classes nested-components",
+        "test:visual": "playwright test --project=stories visual",
+        "test:leak": "playwright test --project=app",
+        "test:docker": "docker build -t scichart-vue-browser-tests -f tests/Dockerfile . && docker run --rm scichart-vue-browser-tests",
+        "update-snapshots": "playwright test --project=stories visual --update-snapshots",
+        "demo:chart-group": "vite demos/features/chart-group",
+        "release:latest": "gh workflow run publish.yaml --ref main",
+        "release:alpha": "gh workflow run publish.yaml --ref alpha",
+        "release:beta": "gh workflow run publish.yaml --ref beta",
+        "prepare": "husky",
+        "build-storybook-docs": "storybook build --docs",
+        "test:deployed": "playwright test --config playwright.deployed.config.ts"
+    },
+    "author": "SciChart Ltd",
+    "license": "MIT",
+    "keywords": [
+        "scichart-vue",
+        "vue",
+        "vue3",
+        "vue-charts",
+        "vue-chart",
+        "vue-component",
+        "nuxt",
+        "scichart",
+        "chart",
+        "charts",
+        "javascript-charts",
+        "typescript",
+        "webgl",
+        "webgpu",
+        "high-performance",
+        "real-time",
+        "data-visualization",
+        "scientific-charts",
+        "financial-charts",
+        "3d-charts",
+        "webassembly"
+    ],
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/ABTSoftware/scichart-vue.git"
+    },
+    "bugs": "https://github.com/ABTSoftware/scichart-vue/issues",
+    "peerDependencies": {
+        "scichart": ">=6.0.13",
+        "vue": ">=3.3.0"
+    },
+    "devDependencies": {
+        "@arethetypeswrong/cli": "^0.18.5",
+        "@eslint/js": "^9.39.5",
+        "@playwright/test": "^1.63.0",
+        "@storybook/addon-docs": "^10.6.7",
+        "@storybook/vue3-vite": "^10.6.7",
+        "@types/node": "^22.20.5",
+        "@vitejs/plugin-vue": "^6.0.11",
+        "@vue/tsconfig": "^0.9.1",
+        "eslint": "^9.39.5",
+        "eslint-plugin-storybook": "^10.6.7",
+        "eslint-plugin-vue": "^10.12.1",
+        "globals": "^17.14.0",
+        "http-server": "^14.1.1",
+        "husky": "^9.1.7",
+        "prettier": "^3.10.1",
+        "pretty-quick": "^4.2.2",
+        "publint": "^0.3.25",
+        "rimraf": "^6.1.4",
+        "scichart": "^6.0.13",
+        "storybook": "^10.6.7",
+        "tsx": "^4.23.15",
+        "typescript": "^5.9.3",
+        "typescript-eslint": "^8.73.0",
+        "vite": "^8.3.8",
+        "vue": "^3.5.45",
+        "vue-eslint-parser": "^10.4.2",
+        "vue-tsc": "^3.3.14"
+    }
+}

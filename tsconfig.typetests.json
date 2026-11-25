@@ -1,0 +1,5 @@
+{
+    // Compile-time checks of the public types (tests/types), run by `npm run typecheck`, never executed
+    "extends": "./tsconfig.json",
+    "include": ["tests/types/**/*.ts", "tests/types/**/*.vue"]
+}

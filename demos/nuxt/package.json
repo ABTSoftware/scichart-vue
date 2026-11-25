@@ -1,0 +1,24 @@
+{
+    "name": "scichart-vue-nuxt-demo",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "description": "SciChart.js + scichart-vue on Nuxt 4 with server-side rendering",
+    "scripts": {
+        "copyWasm": "node scripts/copy-wasm.mjs",
+        "dev": "npm run copyWasm && nuxt dev",
+        "build": "npm run copyWasm && nuxt typecheck && nuxt build",
+        "preview": "node .output/server/index.mjs",
+        "postinstall": "nuxt prepare"
+    },
+    "dependencies": {
+        "nuxt": "4.6.4",
+        "scichart": "6.0.13",
+        "scichart-vue": "file:../../lib",
+        "vue": "3.5.45"
+    },
+    "devDependencies": {
+        "typescript": "5.9.3",
+        "vue-tsc": "3.3.14"
+    }
+}

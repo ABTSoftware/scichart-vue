@@ -1,0 +1,116 @@
+name: CI
+
+on:
+    pull_request:
+    push:
+        branches:
+            - main
+
+permissions:
+    contents: read
+
+jobs:
+    verify:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 22
+
+            - name: Install
+              run: npm ci
+
+            - name: Lint
+              run: npm run lint
+
+            # the sources, the stories and the type tests in tests/types
+            - name: Typecheck
+              run: npm run typecheck
+
+            # build ends with verifyLib: artifact layout and Builder Isolation assertions, then publint and attw
+            - name: Build
+              run: npm run build
+
+    # Everything that needs a real browser. The charts are WebAssembly and WebGL, so a browser is
+    # the only place they run.
+    #
+    # Runs inside the official Playwright image, pinned to the @playwright/test version, so the
+    # browser, fonts and system libraries are fixed. This job is the only place the visual
+    # baselines are recorded and judged: screenshots differ slightly between machines, so a
+    # developer's machine never writes them. When the visual test fails, the job re-records the
+    # screenshots and uploads them; if the change is intended, commit them into
+    # tests/__screenshots__/linux/.
+    browser-tests:
+        runs-on: ubuntu-latest
+        container:
+            image: mcr.microsoft.com/playwright:v1.63.0-noble
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 22
+
+            # the chart-group demo compiles the library from src/ with this install, so nothing has to be built first
+            - name: Install
+              run: npm ci
+
+            # lifecycle-callback order, state classes, every story against its committed baseline, and the
+            # chart-group demo's two 2D charts and 3D chart behind the memory-debug wrapper: nothing may be left
+            # undeleted or held in memory after repeated mount/unmount
+            - name: Browser tests
+              run: npm test
+
+            - name: Re-record the visual baselines
+              if: failure()
+              run: npm run update-snapshots
+
+            - if: failure()
+              uses: actions/upload-artifact@v4
+              with:
+                  name: visual-baselines-linux
+                  path: tests/__screenshots__/linux/
+                  retention-days: 7
+
+            - if: failure()
+              uses: actions/upload-artifact@v4
+              with:
+                  name: playwright-report
+                  path: |
+                      playwright-report/
+                      test-results/
+                  retention-days: 7
+
+    # Every demo is its own npm project consuming the built lib/, so nothing above compiles them
+    demos:
+        runs-on: ubuntu-latest
+        strategy:
+            # one broken demo should not hide the state of the other
+            fail-fast: false
+            matrix:
+                demo:
+                    - demos/vite-vue
+                    - demos/nuxt
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 22
+                  cache: npm
+
+            # the demos consume lib/ as a file: dependency, so it has to exist before their install runs
+            - name: Install and build the library
+              run: |
+                  npm ci
+                  npm run build
+
+            - name: Install ${{ matrix.demo }}
+              working-directory: ${{ matrix.demo }}
+              run: npm ci
+
+            - name: Build ${{ matrix.demo }}
+              working-directory: ${{ matrix.demo }}
+              run: npm run build
