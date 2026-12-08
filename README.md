@@ -26,7 +26,7 @@ dependency. scichart-vue itself is MIT licensed; find the core library licensing
 ### Installing
 
 ```
-npm install scichart scichart-vue
+npm install scichart scichart-vue@beta
 ```
 
 The package is ESM only, with one module per component, and tree-shakable: an app that only uses `SciChartVue`

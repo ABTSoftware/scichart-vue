@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.1]
+
+### Fixed
+
+- Install the preview using the `beta` npm tag.
+
 ## [0.1.0]
 
 Initial preview: the official Vue 3 wrapper for SciChart.js 6, with the components, lifecycle and semantics of
@@ -32,5 +38,6 @@ scichart-react 2.3.
     has not configured wasm loading.
 -   ESM-only package with one module per component (`scichart-vue/<Component>` deep imports), types included.
 
-[Unreleased]: https://github.com/ABTSoftware/scichart-vue/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/ABTSoftware/scichart-vue/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/ABTSoftware/scichart-vue/releases/tag/v0.1.1
 [0.1.0]: https://github.com/ABTSoftware/scichart-vue/releases/tag/v0.1.0

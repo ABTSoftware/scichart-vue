@@ -1,6 +1,6 @@
 {
     "name": "scichart-vue",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "Official Vue 3 component wrapper for SciChart.js. High-performance WebGL/WebGPU charts for real-time data streams and large datasets, with TypeScript support.",
     "homepage": "https://www.scichart.com/",
     "type": "module",
