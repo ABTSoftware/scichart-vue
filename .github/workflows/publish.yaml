@@ -1,24 +1,28 @@
 name: Publish to npm
 
-# Nothing publishes automatically. Press "Run workflow" and pick the branch, or run
-# `npm run release:<latest|alpha|beta>` — the branch is the channel: alpha -> alpha,
-# beta -> beta, main -> latest.
 on:
+    push:
+        branches:
+            - main
     workflow_dispatch:
 
 permissions:
-    # the prerelease channels commit their own version bump back to the branch, and main pushes
-    # its release tag
-    contents: write
-    # trusted publishing: npm exchanges this OIDC identity for a short-lived
-    # credential at run time, so no npm token is stored anywhere
-    id-token: write
+    contents: read
+
+concurrency:
+    group: npm-release
+    queue: max
 
 jobs:
+    ci:
+        uses: ./.github/workflows/ci.yaml
+
     publish:
+        needs: ci
         runs-on: ubuntu-latest
-        # No approval gate: anyone with write access to the repo can run this. A run on
-        # main without a version bump fails the already-published check below.
+        permissions:
+            contents: write
+            id-token: write
         steps:
             - uses: actions/checkout@v7
 
@@ -28,7 +32,15 @@ jobs:
                   case "${GITHUB_REF_NAME}" in
                       alpha) echo "tag=alpha"  >> "$GITHUB_OUTPUT"; echo "bump=true"  >> "$GITHUB_OUTPUT" ;;
                       beta)  echo "tag=beta"   >> "$GITHUB_OUTPUT"; echo "bump=true"  >> "$GITHUB_OUTPUT" ;;
-                      main)  echo "tag=latest" >> "$GITHUB_OUTPUT"; echo "bump=false" >> "$GITHUB_OUTPUT" ;;
+                      main)
+                          VERSION=$(node -p "require('./package.json').version")
+                          case "$VERSION" in
+                              *-*) echo "::error::Set a numeric release version on main"; exit 1 ;;
+                              0.*) echo "tag=beta" >> "$GITHUB_OUTPUT" ;;
+                              *)   echo "tag=latest" >> "$GITHUB_OUTPUT" ;;
+                          esac
+                          echo "bump=false" >> "$GITHUB_OUTPUT"
+                          ;;
                       *) echo "::error::${GITHUB_REF_NAME} is not a publishing branch — run this from alpha, beta or main"; exit 1 ;;
                   esac
 
@@ -36,11 +48,12 @@ jobs:
               with:
                   node-version: 22
                   registry-url: https://registry.npmjs.org
+                  package-manager-cache: false
 
             # trusted publishing needs npm >= 11.5.1 and the runner ships an older one.
             # Pinned below 12, whose engine requirement is newer than the Node used here.
             - name: Update npm
-              run: npm install -g npm@^11.5.1
+              run: npm install -g npm@11
 
             # alpha/beta: the workflow owns the version and commits the bump back to the branch
             - name: Bump the prerelease version
@@ -49,46 +62,56 @@ jobs:
                   git config user.name "github-actions[bot]"
                   git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
                   npm version prerelease --preid=${{ steps.channel.outputs.tag }} -m "%s"
-                  git push --follow-tags
 
             - name: Read the version
               id: version
               run: echo "value=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
 
-            # main is hand-bumped, so catch a forgotten or wrong bump before building
-            - name: Check the manual version
-              if: steps.channel.outputs.bump == 'false'
+            - name: Check npm for this version
+              id: release
+              env:
+                  VERSION: ${{ steps.version.outputs.value }}
               run: |
-                  VERSION="${{ steps.version.outputs.value }}"
-                  case "$VERSION" in
-                      *-*) echo "::error::$VERSION is a prerelease and must not publish as latest"; exit 1 ;;
-                  esac
-                  if npm view "scichart-vue@$VERSION" version >/dev/null 2>&1; then
-                      echo "::error::$VERSION is already on the registry — bump the version first"
+                  PACKAGE=$(node -p "require('./package.json').name")
+                  if VERSIONS=$(npm view "$PACKAGE" versions --json); then
+                      EXISTS=$(printf '%s' "$VERSIONS" | node -e '
+                          const versions = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+                          const list = Array.isArray(versions) ? versions : [versions];
+                          console.log(list.includes(process.env.VERSION));
+                      ')
+                      if test "$EXISTS" = true; then
+                          echo "::notice::$PACKAGE@$VERSION is already on npm"
+                      else
+                          echo "publish=true" >> "$GITHUB_OUTPUT"
+                      fi
+                  elif test "$(printf '%s' "$VERSIONS" | node -p 'JSON.parse(require("node:fs").readFileSync(0, "utf8")).error.code')" = E404; then
+                      echo "::notice::Publish the first $PACKAGE version interactively before using this workflow"
+                  else
                       exit 1
                   fi
 
             - name: Install
+              if: steps.release.outputs.publish == 'true'
               run: npm ci
-
-            - name: Lint
-              run: npm run lint
-
-            - name: Typecheck
-              run: npm run typecheck
 
             # build ends with verifyLib: artifact and Builder Isolation assertions, then publint and attw
             - name: Build
+              if: steps.release.outputs.publish == 'true'
               run: npm run build
 
             # the published manifest is lib/package.json, written by scripts/prepare-lib.ts
             - name: Publish
+              if: steps.release.outputs.publish == 'true'
               working-directory: lib
               run: npm publish --tag ${{ steps.channel.outputs.tag }} --provenance
 
-            # main: tag the published commit; the prerelease channels were tagged by npm version above
+            - name: Push the published prerelease version
+              if: steps.release.outputs.publish == 'true' && steps.channel.outputs.bump == 'true'
+              run: git push --atomic origin "HEAD:$GITHUB_REF" "refs/tags/v${{ steps.version.outputs.value }}"
+
+            # Only tag commits for versions that were published.
             - name: Tag the release
-              if: steps.channel.outputs.bump == 'false'
+              if: steps.release.outputs.publish == 'true' && steps.channel.outputs.bump == 'false'
               run: |
                   TAG="v${{ steps.version.outputs.value }}"
                   if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
@@ -101,5 +124,6 @@ jobs:
                   fi
 
             - name: Summary
+              if: steps.release.outputs.publish == 'true'
               run: |
                   echo "Published \`scichart-vue@${{ steps.version.outputs.value }}\` under the \`${{ steps.channel.outputs.tag }}\` tag." >> "$GITHUB_STEP_SUMMARY"

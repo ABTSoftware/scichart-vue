@@ -91,28 +91,17 @@ deployed site in a browser.
 
 ## Releasing
 
-Releases go through the **Publish to npm** workflow (`.github/workflows/publish.yaml`). Nothing is published
-automatically. The published package is `lib/`, with its own `package.json`. The branch you run it on decides the
-npm tag:
+The **Publish to npm** workflow runs after pushes to `main` and waits for lint, typechecks,
+browser tests, and demo builds for that commit. It uses npm trusted publishing from
+the built `lib/` directory. A version already on npm is skipped.
 
-| Branch  | npm tag  | Version                                  |
-| ------- | -------- | ---------------------------------------- |
-| `alpha` | `alpha`  | bumped by the workflow (`x.y.z-alpha.N`) |
-| `beta`  | `beta`   | bumped by the workflow (`x.y.z-beta.N`)  |
-| `main`  | `latest` | bumped in the pull request into `main`   |
+Set a new version with `npm version <x.y.z> --no-git-tag-version` in the release PR and
+update `CHANGELOG.md`. A successful merge publishes `0.x` versions under `beta` and
+`1.0.0` onward under `latest`. The workflow tags the published commit as `v<x.y.z>`.
 
-Before publishing, the workflow runs the install, lint, typecheck and build again, then publishes with npm trusted
-publishing (no npm token is stored). Start it with `npm run release:latest`, `npm run release:alpha` or
-`npm run release:beta` (needs the [GitHub CLI](https://cli.github.com/), logged in), or in GitHub: Actions →
-**Publish to npm** → Run workflow → pick the branch. Never run `npm publish` yourself: it skips the checks and the
-provenance.
-
-### A release (`latest`)
-
-1. In the pull request into `main`, set the version with `npm version <x.y.z> --no-git-tag-version` and rename
-   `[Unreleased]` in `CHANGELOG.md` to it. Merge it.
-2. `npm run release:latest`. The workflow refuses a prerelease version and a version that is already on npm. After
-   publishing, it tags the published commit `v<x.y.z>`.
-3. Create a GitHub Release on the tag, with the CHANGELOG entry as its text.
+Use `npm run release:main` to run the workflow manually on `main`. The manual
+`release:alpha` and `release:beta` scripts run against their matching branches and bump
+the prerelease version. These scripts require the [GitHub CLI](https://cli.github.com/).
+The workflow is also available under **Actions → Publish to npm → Run workflow**.
 
 Check the result with `npm view scichart-vue dist-tags`.

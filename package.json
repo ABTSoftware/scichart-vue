@@ -39,7 +39,7 @@
         "test:docker": "docker build -t scichart-vue-browser-tests -f tests/Dockerfile . && docker run --rm scichart-vue-browser-tests",
         "update-snapshots": "playwright test --project=stories visual --update-snapshots",
         "demo:chart-group": "vite demos/features/chart-group",
-        "release:latest": "gh workflow run publish.yaml --ref main",
+        "release:main": "gh workflow run publish.yaml --ref main",
         "release:alpha": "gh workflow run publish.yaml --ref alpha",
         "release:beta": "gh workflow run publish.yaml --ref beta",
         "prepare": "husky",
