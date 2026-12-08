@@ -45,7 +45,17 @@ Vite's `public/` folder:
 import { viteStaticCopy } from "vite-plugin-static-copy";
 
 export default {
-    plugins: [vue(), viteStaticCopy({ targets: [{ src: "node_modules/scichart/_wasm/*.wasm", dest: "" }] })]
+    plugins: [
+        vue(),
+        viteStaticCopy({
+            targets: [
+                {
+                    src: "node_modules/scichart/_wasm/*.wasm",
+                    dest: ""
+                }
+            ]
+        })
+    ]
 };
 ```
 

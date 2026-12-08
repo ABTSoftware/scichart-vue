@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.2]
+
+### Changed
+
+- Improve the npm README badges and WASM copy instructions.
+
 ## [0.1.1]
 
 ### Fixed
@@ -38,6 +44,7 @@ scichart-react 2.3.
     has not configured wasm loading.
 -   ESM-only package with one module per component (`scichart-vue/<Component>` deep imports), types included.
 
-[Unreleased]: https://github.com/ABTSoftware/scichart-vue/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/ABTSoftware/scichart-vue/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/ABTSoftware/scichart-vue/releases/tag/v0.1.2
 [0.1.1]: https://github.com/ABTSoftware/scichart-vue/releases/tag/v0.1.1
 [0.1.0]: https://github.com/ABTSoftware/scichart-vue/releases/tag/v0.1.0
